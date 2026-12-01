@@ -2,7 +2,7 @@
 
 **Open-source 1D Python models for stratified hot-water thermal energy storage (TES), district heating, district energy systems, sensible heat storage, charging/discharging analysis, and numerical method comparison.**
 
-This repository provides lightweight numerical models for the transient thermal behaviour of a **vertical stratified sensible heat storage tank**. The models resolve the tank temperature field in the vertical direction and are intended for district heating and broader thermal-energy-system studies where the interaction between **mass flow, inlet temperature, thermal stratification, axial mixing/dispersion, and heat loss to ambient** matters.
+This repository provides lightweight numerical models for the transient thermal behaviour of a **vertical stratified sensible heat storage tank**. The models resolve the tank temperature field in the vertical direction and are intended for district-heating and broader thermal-energy-system studies where the interaction between **mass flow, inlet temperature, thermal stratification, axial mixing/dispersion, and heat loss to ambient** matters.
 
 The repository contains four interchangeable modelling approaches, ranging from an idealized plug-flow representation to finite-difference and finite-volume solutions of the one-dimensional advection-diffusion-loss equation. The common input/output structure makes it possible to compare numerical methods without restructuring the surrounding system model.
 
@@ -19,7 +19,7 @@ Stratified thermal storage is central to many **district heating, renewable heat
 - able to represent heat losses and degradation of stratification;
 - easy to integrate into larger Python-based energy or district-heating models.
 
-The models here are intended to fill that space between very simple single-node storage models and computationally intensive multidimensional CFD.
+The models here are intended to fill the gap between very simple single-node storage models and computationally intensive multidimensional CFD.
 
 ## Main capabilities
 
@@ -29,11 +29,11 @@ The models here are intended to fill that space between very simple single-node 
 | Bidirectional charging/discharging | Yes | Yes | Yes | Yes |
 | Distributed side losses | Yes | Yes | Yes | Yes |
 | Top and bottom losses | Yes | Yes | Yes | Yes |
-| Axial diffusion / dispersion | No | Implicit mixing through node exchange | Yes | Yes |
-| Upwind advection | Semi-Lagrangian piston transport | Layer exchange | Yes | Yes |
+| Axial diffusion / dispersion | No | No explicit diffusion term | Yes | Yes |
+| Advection treatment | Semi-Lagrangian piston transport | Layer exchange | First-order upwind | First-order upwind |
 | θ-time integration | No | No | Yes | Yes |
 | Internal sub-stepping | No | No | Yes | Yes |
-| Conservative diffusion boundary treatment | N/A | N/A | Yes | Yes |
+| Zero-gradient diffusive end treatment | N/A | N/A | Yes | Yes |
 | Intended use | Fast bounds / screening | System studies | PDE studies | Conservative PDE studies |
 
 ## Scientific formulation
@@ -42,81 +42,81 @@ The models here are intended to fill that space between very simple single-node 
 
 The tank is represented by a one-dimensional vertical coordinate:
 
-- (z=0): tank bottom;
-- (z=H): tank top;
-- positive (z): upward;
+- $z=0$: tank bottom;
+- $z=H$: tank top;
+- positive $z$: upward;
 - state vectors are stored **bottom → top**.
 
 The mass-flow convention used by the solvers is:
 
-- (dot m > 0): **charging**, inlet at the top and outlet at the bottom;
-- (dot m < 0): **discharging**, inlet at the bottom and outlet at the top;
-- (dot m = 0): idle storage.
+- $\dot{m}>0$: **charging**, inlet at the top and outlet at the bottom;
+- $\dot{m}<0$: **discharging**, inlet at the bottom and outlet at the top;
+- $\dot{m}=0$: idle storage.
 
 For the PDE-based models, the mean axial velocity follows
 
-[
-u = rac{dot m_{mathrm{dir}}}{ho A},
-]
+$$
+u = \frac{\dot{m}_{\mathrm{dir}}}{\rho A},
+$$
 
-with the sign selected according to the physical flow direction in the bottom-to-top coordinate system.
+where the sign of $\dot{m}_{\mathrm{dir}}$ is selected according to the physical flow direction in the bottom-to-top coordinate system.
 
 ### Governing energy equation
 
 For the finite-difference and finite-volume models, the interior tank domain is represented by the one-dimensional advection-diffusion equation with distributed sidewall heat loss:
 
-[
-ho A c_p
-rac{partial T}{partial t}
+$$
+\rho A c_p
+\frac{\partial T}{\partial t}
 +
-ho A c_p u
-rac{partial T}{partial z}
+\rho A c_p u
+\frac{\partial T}{\partial z}
 =
-ho A c_p D_{mathrm{ax}}
-rac{partial^2 T}{partial z^2}
+\rho A c_p D_{\mathrm{ax}}
+\frac{\partial^2 T}{\partial z^2}
 -
-U'_{mathrm{side}}
-left(T-T_{mathrm{amb}}ight).
-]
+U'_{\mathrm{side}}
+\left(T-T_{\mathrm{amb}}\right).
+$$
 
 where:
 
-- (T(z,t)) is the water temperature [°C or K];
-- (ho) is the fluid density [kg m(^{-3})];
-- (c_p) is the specific heat capacity [J kg(^{-1}) K(^{-1})];
-- (A) is the tank cross-sectional area [m²];
-- (u) is the signed axial velocity [m s(^{-1})];
-- (D_{mathrm{ax}}) is the effective axial thermal diffusivity / dispersion coefficient [m² s(^{-1})];
-- (U'_{mathrm{side}}) is the distributed side-loss conductance per unit tank height [W m(^{-1}) K(^{-1})];
-- (T_{mathrm{amb}}) is the ambient temperature.
+- $T(z,t)$ is the water temperature [°C or K];
+- $\rho$ is the fluid density [kg m$^{-3}$];
+- $c_p$ is the specific heat capacity [J kg$^{-1}$ K$^{-1}$];
+- $A$ is the tank cross-sectional area [m²];
+- $u$ is the signed axial velocity [m s$^{-1}$];
+- $D_{\mathrm{ax}}$ is the effective axial thermal diffusivity / dispersion coefficient [m² s$^{-1}$];
+- $U'_{\mathrm{side}}$ is the distributed side-loss conductance per unit tank height [W m$^{-1}$ K$^{-1}$];
+- $T_{\mathrm{amb}}$ is the ambient temperature.
 
-The implementation represents the top and bottom losses separately through lumped conductances (UA_{mathrm{top}}) and (UA_{mathrm{bot}}), applied to the upper and lower end cells respectively.
+The implementation represents top and bottom losses separately through lumped conductances $UA_{\mathrm{top}}$ and $UA_{\mathrm{bot}}$, applied to the upper and lower end cells respectively.
 
-This formulation should be interpreted as a **reduced-order 1D thermal model**. The effective coefficient (D_{mathrm{ax}}) can represent unresolved axial thermal conduction, numerical or physical dispersion, and other mixing effects only to the extent that a 1D diffusion representation is appropriate.
+This formulation should be interpreted as a **reduced-order 1D thermal model**. The effective coefficient $D_{\mathrm{ax}}$ can represent unresolved axial thermal conduction, physical dispersion, and other mixing effects only to the extent that a one-dimensional diffusion representation is appropriate.
 
 ### Spatial discretisation
 
-The tank height is divided into (N_z) equal cells,
+The tank height is divided into $N_z$ equal cells,
 
-[
-Delta z = rac{H}{N_z},
-]
+$$
+\Delta z = \frac{H}{N_z},
+$$
 
 with thermal capacitance per cell
 
-[
-C_{mathrm{cell}}
+$$
+C_{\mathrm{cell}}
 =
-ho A Delta z c_p.
-]
+\rho A \Delta z c_p.
+$$
 
-For each cell (i), distributed side heat loss is represented through
+For each cell $i$, distributed side heat loss is represented through
 
-[
-H_{mathrm{side},i}
+$$
+H_{\mathrm{side},i}
 =
-U'_{mathrm{side}}Delta z.
-]
+U'_{\mathrm{side}}\Delta z.
+$$
 
 The top and bottom conductances are added to the corresponding end cells.
 
@@ -130,47 +130,46 @@ The plug-flow model instead uses a **semi-Lagrangian piston-flow approximation**
 
 The PDE-based methods use a second-order central representation of axial diffusion. Zero-gradient conditions are applied at the two external tank ends:
 
-[
-left.rac{partial T}{partial z}ight|_{z=0}=0,
-qquad
-left.rac{partial T}{partial z}ight|_{z=H}=0.
-]
+$$
+\left.\frac{\partial T}{\partial z}\right|_{z=0}=0,
+\qquad
+\left.\frac{\partial T}{\partial z}\right|_{z=H}=0.
+$$
 
-These conditions imply zero diffusive heat flux through the end faces. The FD and FV operators therefore compensate for the missing neighbouring diffusive face at each end cell. This also handles the (N_z=1) case without introducing a spurious diffusion sink.
+These conditions imply zero diffusive heat flux through the end faces. The FD and FV operators therefore compensate for the missing neighbouring diffusive face at each end cell. This also handles the $N_z=1$ case without introducing a spurious diffusion sink.
 
 ### θ-time integration
 
 The finite-difference and finite-volume models use the generalized θ-method:
 
-[
-rac{mathbf T^{n+1}-mathbf T^n}{Delta t}
+$$
+\frac{\mathbf{T}^{n+1}-\mathbf{T}^{n}}{\Delta t}
 =
-(1-	heta)
-left(mathbf Mmathbf T^n+mathbf bight)
+(1-\theta)
+\left(\mathbf{M}\mathbf{T}^{n}+\mathbf{b}\right)
 +
-	heta
-left(mathbf Mmathbf T^{n+1}+mathbf bight).
-]
+\theta
+\left(\mathbf{M}\mathbf{T}^{n+1}+\mathbf{b}\right).
+$$
 
 Typical values are:
 
-- (	heta=0): explicit Euler;
-- (	heta=0.5): Crank-Nicolson;
-- (0.5<	heta<1): slightly damped semi-implicit scheme;
-- (	heta=1): fully implicit Euler.
+- $\theta=0$: explicit Euler;
+- $\theta=0.5$: Crank-Nicolson;
+- $0.5<\theta<1$: semi-implicit scheme with increasing numerical damping;
+- $\theta=1$: fully implicit Euler.
 
-The default FD value is slightly above 0.5 to introduce modest numerical damping while retaining second-order-like behaviour near the Crank-Nicolson limit.
+Crank-Nicolson at $\theta=0.5$ is second-order accurate in time for the linear semi-discrete system. Choosing $\theta>0.5$ introduces additional damping and generally reduces the formal temporal order to first order, which can nevertheless improve robustness for some stiff or oscillatory cases.
 
 For consistency with the discrete state update, reported heat loss in the FD and FV solvers is accumulated using the same θ-weighted temperature:
 
-[
-T_	heta
+$$
+T_\theta
 =
-(1-	heta)T^n+	heta T^{n+1}.
-]
+(1-\theta)T^n+\theta T^{n+1}.
+$$
 
-This avoids using a fixed midpoint heat-loss estimate when (	heta
-eq0.5).
+This avoids using a fixed midpoint heat-loss estimate when $\theta\neq0.5$.
 
 ## Numerical methods
 
@@ -255,52 +254,52 @@ The PDE solvers internally limit the sub-step according to advection, diffusion,
 
 ### Courant number
 
-[
-mathrm{Co}
+$$
+\mathrm{Co}
 =
-rac{|u|Delta t}{Delta z}.
-]
+\frac{|u|\Delta t}{\Delta z}.
+$$
 
 The implementation uses an internal CFL-based time-step limit.
 
 ### Fourier number
 
-[
-mathrm{Fo}
+$$
+\mathrm{Fo}
 =
-D_{mathrm{ax}}
-rac{Delta t}{Delta z^2}.
-]
+D_{\mathrm{ax}}
+\frac{\Delta t}{\Delta z^2}.
+$$
 
 The user-adjustable <code>fo_cap</code> limits the internal time step for diffusion accuracy.
 
 ### Heat-loss sink limit
 
-For (	heta<1), the implementation also considers
+For $\theta<1$, the implementation also considers
 
-[
-Delta t
-le
-rac{1}
-{(1-	heta)S_{max}},
-qquad
-S_{max}
+$$
+\Delta t
+\le
+\frac{1}
+{(1-\theta)S_{\max}},
+\qquad
+S_{\max}
 =
-max_i
-left(
-rac{H_i}{C_{mathrm{cell}}}
-ight).
-]
+\max_i
+\left(
+\frac{H_i}{C_{\mathrm{cell}}}
+\right).
+$$
 
 ### Grid Péclet number
 
 A useful diagnostic for the balance between advection and axial diffusion is
 
-[
-mathrm{Pe}_{Delta z}
+$$
+\mathrm{Pe}_{\Delta z}
 =
-rac{|u|Delta z}{2D_{mathrm{ax}}}.
-]
+\frac{|u|\Delta z}{2D_{\mathrm{ax}}}.
+$$
 
 Large values indicate advection-dominated transport; small values indicate a stronger role for axial diffusion/dispersion.
 
@@ -458,8 +457,8 @@ The four models follow the same general data convention.
 
 | Input | Meaning | Typical unit |
 |---|---|---|
-| <code>time_s</code> | Reporting-time boundaries, length (N_t+1) | s |
-| <code>m_dot</code> | Signed mass-flow rate, length (N_t) | kg/s |
+| <code>time_s</code> | Reporting-time boundaries, length $N_t+1$ | s |
+| <code>m_dot</code> | Signed mass-flow rate, length $N_t$ | kg/s |
 | <code>T_in</code> | Inlet temperature | °C or K |
 | <code>T_amb</code> | Ambient temperature, scalar or time series | °C or K |
 | <code>T_init</code> | Initial vertical profile, bottom → top | °C or K |
@@ -480,7 +479,7 @@ Each solver returns a dictionary containing:
 
 | Output | Meaning |
 |---|---|
-| <code>T_hist</code> | Temperature history with shape ((N_t+1,N_z)) |
+| <code>T_hist</code> | Temperature history with shape $(N_t+1,N_z)$ |
 | <code>T_return</code> | Outlet/return temperature for each reporting interval |
 | <code>Q_loss_W</code> | Average heat-loss power over each reporting interval [W] |
 | <code>meta</code> | Grid spacing and inlet/outlet port log |
@@ -528,7 +527,7 @@ Research and engineering groups working on related thermal-storage or district-e
 
 ## Scientific scope and interpretation
 
-The code should be regarded as a set of **transparent reduced-order numerical models**, not as a universally validated storage-tank digital twin. Appropriate values of (D_{mathrm{ax}}), heat-loss coefficients, layer count, and time resolution depend on the physical tank, operating regime, and purpose of the study.
+The code should be regarded as a set of **transparent reduced-order numerical models**, not as a universally validated storage-tank digital twin. Appropriate values of $D_{\mathrm{ax}}$, heat-loss coefficients, layer count, and time resolution depend on the physical tank, operating regime, and purpose of the study.
 
 For scientific publications or engineering applications, users should document at least:
 
@@ -536,7 +535,7 @@ For scientific publications or engineering applications, users should document a
 - thermal properties;
 - heat-loss coefficients;
 - inlet/outlet convention;
-- (D_{mathrm{ax}}) where applicable;
+- $D_{\mathrm{ax}}$ where applicable;
 - θ-value and time-step settings;
 - calibration or validation source;
 - sensitivity of conclusions to model choice and discretisation.
