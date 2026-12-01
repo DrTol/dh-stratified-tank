@@ -50,9 +50,9 @@ The mass-flow convention is:
 
 For the PDE-based models, the mean axial velocity is
 
-$$
+```math
 u = \frac{\dot{m}_{\mathrm{dir}}}{\rho A}.
-$$
+```
 
 The sign of the directional mass flow is selected according to the physical flow direction in the bottom-to-top coordinate system.
 
@@ -60,7 +60,7 @@ The sign of the directional mass flow is selected according to the physical flow
 
 For the finite-difference and finite-volume models, the interior tank domain is represented by a one-dimensional advection-diffusion equation with distributed sidewall heat loss:
 
-$$
+```math
 \rho A c_p
 \frac{\partial T}{\partial t}
 +
@@ -72,7 +72,7 @@ $$
 -
 U'_{\mathrm{side}}
 \left(T-T_{\mathrm{amb}}\right).
-$$
+```
 
 The symbols are:
 
@@ -93,25 +93,25 @@ This is a **reduced-order 1D thermal model**. The effective coefficient Dₐₓ 
 
 The tank height is divided into N_z equal cells:
 
-$$
+```math
 \Delta z = \frac{H}{N_z}.
-$$
+```
 
 The thermal capacitance of each cell is
 
-$$
+```math
 C_{\mathrm{cell}}
 =
 \rho A \Delta z c_p.
-$$
+```
 
 The distributed side-loss conductance assigned to each cell is
 
-$$
+```math
 H_{\mathrm{side},i}
 =
 U'_{\mathrm{side}}\Delta z.
-$$
+```
 
 The top and bottom lumped conductances are added to the corresponding end cells.
 
@@ -125,11 +125,11 @@ The plug-flow model instead uses a **semi-Lagrangian piston-flow approximation**
 
 The PDE-based methods use a second-order central representation of axial diffusion. Zero-gradient conditions are applied at the two external tank ends:
 
-$$
+```math
 \left.\frac{\partial T}{\partial z}\right|_{z=0}=0,
 \qquad
 \left.\frac{\partial T}{\partial z}\right|_{z=H}=0.
-$$
+```
 
 These conditions imply zero diffusive heat flux through the end faces. The FD and FV operators therefore compensate for the missing neighbouring diffusive face at each end cell. This also handles the N_z = 1 case without introducing a spurious diffusion sink.
 
@@ -137,7 +137,7 @@ These conditions imply zero diffusive heat flux through the end faces. The FD an
 
 The finite-difference and finite-volume models use the generalized theta-method:
 
-$$
+```math
 \frac{\mathbf{T}^{n+1}-\mathbf{T}^{n}}{\Delta t}
 =
 (1-\theta)
@@ -145,7 +145,7 @@ $$
 +
 \theta
 \left(\mathbf{M}\mathbf{T}^{n+1}+\mathbf{b}\right).
-$$
+```
 
 Typical values are:
 
@@ -158,11 +158,11 @@ Crank-Nicolson at θ = 0.5 is second-order accurate in time for the linear semi-
 
 For consistency with the discrete state update, reported heat loss in the FD and FV solvers is accumulated using the same theta-weighted temperature:
 
-$$
+```math
 T_\theta
 =
 (1-\theta)T^n+\theta T^{n+1}.
-$$
+```
 
 This avoids using a fixed midpoint heat-loss estimate when θ ≠ 0.5.
 
@@ -241,22 +241,22 @@ The PDE solvers internally limit the sub-step according to advection, diffusion,
 
 ### Courant number
 
-$$
+```math
 \mathrm{Co}
 =
 \frac{|u|\Delta t}{\Delta z}.
-$$
+```
 
 The implementation uses an internal CFL-based time-step limit.
 
 ### Fourier number
 
-$$
+```math
 \mathrm{Fo}
 =
 D_{\mathrm{ax}}
 \frac{\Delta t}{\Delta z^2}.
-$$
+```
 
 The user-adjustable <code>fo_cap</code> limits the internal time step for diffusion accuracy.
 
@@ -264,7 +264,7 @@ The user-adjustable <code>fo_cap</code> limits the internal time step for diffus
 
 For θ < 1, the implementation also considers
 
-$$
+```math
 \Delta t
 \le
 \frac{1}
@@ -276,17 +276,17 @@ S_{\max}
 \left(
 \frac{H_i}{C_{\mathrm{cell}}}
 \right).
-$$
+```
 
 ### Grid Péclet number
 
 A useful diagnostic for the balance between advection and axial diffusion is
 
-$$
+```math
 \mathrm{Pe}_{\Delta z}
 =
 \frac{|u|\Delta z}{2D_{\mathrm{ax}}}.
-$$
+```
 
 Large values indicate advection-dominated transport; small values indicate a stronger role for axial diffusion/dispersion.
 
